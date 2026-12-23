@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDIAN ALEMBIC — Alchemical Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <span class="hud-title">OBSIDIAN ALEMBIC</span>
+        <span id="hud-level" class="hud-badge">Level 1</span>
+      </div>
+      <div class="hud-center">
+        <div class="hud-stat">
+          <span class="label">ELIXIRS</span>
+          <span id="hud-elixirs" class="value">0 / 3</span>
+        </div>
+        <div class="hud-stat temp-stat">
+          <span class="label">FLASK TEMP</span>
+          <div class="temp-bar-outer">
+            <div id="hud-temp-bar" class="temp-bar-inner"></div>
+          </div>
+          <span id="hud-temp-text" class="value">25%</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">TIME</span>
+          <span id="hud-timer" class="value">00:00</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-sound" class="hud-btn" title="Toggle Sound">🔊 Sound: ON</button>
+        <button id="btn-restart" class="hud-btn" title="Restart (R)">↻ Restart</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (ESC)">⏸ Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas -->
+    <canvas id="gameCanvas" width="1100" height="620"></canvas>
+
+    <!-- Notification Banner -->
+    <div id="notification-banner" class="hidden"></div>
+
+    <!-- Main Menu Screen -->
+    <section id="screen-menu" class="overlay-screen">
+      <div class="menu-card">
+        <div class="alembic-emblem">⚗️</div>
+        <h1 class="game-logo">OBSIDIAN ALEMBIC</h1>
+        <p class="subtitle">Volcanic Glass Quarry &amp; Alchemical Condensation</p>
+        <div class="menu-buttons">
+          <button id="btn-play" class="primary-btn">▶ PLAY GAME</button>
+          <button id="btn-instructions" class="secondary-btn">📜 INSTRUCTIONS</button>
+          <button id="btn-exit" class="danger-btn">✖ EXIT</button>
+        </div>
+        <div class="controls-preview">
+          <h3>CONTROLS</h3>
+          <div class="controls-grid">
+            <span><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> Move</span>
+            <span><kbd>Space</kbd> Jump</span>
+            <span><kbd>Mouse Click</kbd> Connect (+ / -) Blocks</span>
+            <span><kbd>E</kbd> Activate Alembic</span>
+            <span><kbd>R</kbd> Restart Level</span>
+            <span><kbd>ESC</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instructions Screen -->
+    <section id="screen-instructions" class="overlay-screen hidden">
+      <div class="menu-card wide">
+        <h2>ALCHEMIST'S GUIDE</h2>
+        <div class="instructions-content">
+          <p><strong>Objective:</strong> Isolate all <em>Pure Elixirs</em> and activate the target <em>Alembic Chamber(s)</em> without overheating your flask or falling into the lava.</p>
+          <ul>
+            <li><strong>Polarity Bridges:</strong> Click a <span class="pos-text">Positive (+)</span> block and then a <span class="neg-text">Negative (-)</span> block to forge a stable energy bridge. Same-polarity blocks cannot connect!</li>
+            <li><strong>Flask Temperature:</strong> Volcanic heat and vapor raise your flask temperature. At <strong>100%</strong>, the flask shatters. Collect elixirs to cool it slightly.</li>
+            <li><strong>Unstable Obsidian:</strong> Cracked platforms will shake and shatter shortly after you step on them.</li>
+            <li><strong>Alembic Activation:</strong> Once all elixirs are collected, stand beside an Alembic Chamber and press <kbd>E</kbd>.</li>
+          </ul>
+        </div>
+        <button id="btn-back-menu" class="primary-btn">← BACK TO MENU</button>
+      </div>
+    </section>
+
+    <!-- Pause Screen -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2>GAME PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="primary-btn">▶ RESUME</button>
+          <button id="btn-pause-restart" class="secondary-btn">↻ RESTART LEVEL</button>
+          <button id="btn-pause-menu" class="danger-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Screen -->
+    <section id="screen-level-complete" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2 class="cyan-glow">LEVEL COMPLETED!</h2>
+        <p id="level-complete-stats" class="stats-text"></p>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="primary-btn">NEXT LEVEL →</button>
+          <button id="btn-replay-level" class="secondary-btn">↻ REPLAY LEVEL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="screen-gameover" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2 class="red-glow">CONDENSATION FAILED</h2>
+        <p id="gameover-reason" class="stats-text">Your flask overheated!</p>
+        <div class="menu-buttons">
+          <button id="btn-retry" class="primary-btn">↻ TRY AGAIN</button>
+          <button id="btn-gameover-menu" class="danger-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Victory Screen -->
+    <section id="screen-victory" class="overlay-screen hidden">
+      <div class="menu-card">
+        <div class="alembic-emblem">🏆</div>
+        <h2 class="cyan-glow">MASTER ALCHEMIST!</h2>
+        <p id="victory-stats" class="stats-text">You conquered the Obsidian Alembic!</p>
+        <div class="menu-buttons">
+          <button id="btn-play-again" class="primary-btn">▶ PLAY AGAIN</button>
+          <button id="btn-victory-menu" class="secondary-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
